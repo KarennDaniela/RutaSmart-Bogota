@@ -31,6 +31,9 @@ condiciones que pueden afectar el recorrido.
 - Identificación de las estaciones de transbordo.
 - Interfaz gráfica interactiva.
 - Validación de los datos ingresados.
+- Intercambio rápido entre las estaciones de origen y destino.
+- Restablecimiento de las consultas y limpieza de resultados.
+- Pruebas automatizadas del algoritmo de búsqueda.
 
 ## Tecnologías utilizadas
 
@@ -50,6 +53,7 @@ condiciones que pueden afectar el recorrido.
 | reglas.py | Contiene las reglas lógicas del sistema. |
 | busqueda.py | Implementa el algoritmo de búsqueda. |
 | README.md | Documentación e instrucciones del proyecto. |
+| test_busqueda.py | Pruebas unitarias automatizadas del sistema. |
 
 ## Base de conocimiento
 
@@ -119,6 +123,30 @@ mediante una cola de prioridad.
 | Viaje con transbordos | 105 minutos y un transbordo. | Exitosa |
 | Cierre de estaciones | No se encontró una ruta disponible. | Exitosa |
 | Validación de datos | Advertencia al seleccionar estaciones iguales. | Exitosa |
+
+
+## Pruebas automatizadas
+
+El proyecto incluye pruebas unitarias desarrolladas
+con la biblioteca unittest de Python.
+
+Para ejecutar las pruebas, abrir una terminal dentro
+de la carpeta del proyecto y ejecutar:
+
+```bash
+python -m unittest test_busqueda -v
+```
+
+Las pruebas permiten verificar:
+
+- Búsqueda de rutas directas.
+- Simulación de congestión en hora pico.
+- Cálculo de transbordos.
+- Cierre de estaciones.
+- Validación de estaciones inexistentes.
+
+Durante la ejecución se obtuvieron cinco pruebas
+exitosas, sin errores ni fallos.
 
 ## Alcance y limitaciones
 
