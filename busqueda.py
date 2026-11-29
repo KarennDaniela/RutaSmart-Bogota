@@ -1,7 +1,12 @@
 
 import heapq
+from collections import deque
 
-from base_conocimiento import ESTACIONES, CONEXIONES, RUTAS_BUSES
+from base_conocimiento import (
+    ESTACIONES,
+    CONEXIONES,
+    RUTAS_BUSES
+)
 
 from reglas import (
     estacion_disponible,
@@ -11,15 +16,48 @@ from reglas import (
 )
 
 
-# Construir la red de transporte
+# Construir el grafo dirigido
 def construir_grafo():
     grafo = {estacion: [] for estacion in ESTACIONES}
 
     for origen, destino, tiempo, linea, metros in CONEXIONES:
-        grafo[origen].append((destino, tiempo, linea, metros))
-        
+        grafo[origen].append(
+            (destino, tiempo, linea, metros)
+        )
 
     return grafo
+
+
+# Calcular el minimo de conexiones hasta el destino
+def calcular_heuristica(grafo, destino):
+
+    inverso = {estacion: [] for estacion in grafo}
+
+    for origen in grafo:
+        for vecino, tiempo, linea, metros in grafo[origen]:
+            inverso[vecino].append(origen)
+
+    distancias = {destino: 0}
+    cola = deque([destino])
+
+    while cola:
+
+        actual = cola.popleft()
+
+        for vecino in inverso[actual]:
+
+            if vecino not in distancias:
+                distancias[vecino] = distancias[actual] + 1
+                cola.append(vecino)
+
+    menor_tiempo = min(
+        conexion[2] for conexion in CONEXIONES
+    )
+
+    return {
+        estacion: distancias.get(estacion, 0) * menor_tiempo
+        for estacion in grafo
+    }
 
 
 # Organizar las instrucciones del recorrido
@@ -43,7 +81,7 @@ def generar_instrucciones(tramos):
     return instrucciones
 
 
-# Algoritmo de busqueda de costo uniforme
+# Algoritmo de busqueda informada A*
 def buscar_ruta(origen, destino, preferencia="tiempo",
                 hora_pico=False, cierre=False):
 
@@ -58,14 +96,43 @@ def buscar_ruta(origen, destino, preferencia="tiempo",
     if not estacion_disponible(destino, cierre):
         return None
 
+    heuristica = calcular_heuristica(grafo, destino)
+
     cola = []
     contador = 0
     visitados = set()
 
+    # Funcion de evaluacion: f(n) = g(n) + h(n)
+    def prioridad(estacion, tiempo, transbordos, metros):
+
+        costo = calcular_costo(
+            tiempo, transbordos, metros, preferencia
+        )
+
+        estimacion = heuristica[estacion]
+
+        if preferencia == "transbordos":
+            return (
+                costo[0],
+                costo[1] + estimacion,
+                costo[2]
+            )
+
+        return (
+            costo[0] + estimacion,
+            costo[1],
+            costo[2]
+        )
+
     heapq.heappush(
         cola,
-        ((0, 0, 0), contador, origen, [origen],
-         0, 0, 0, None, [])
+        (
+            prioridad(origen, 0, 0, 0),
+            contador,
+            origen,
+            [origen],
+            0, 0, 0, None, []
+        )
     )
 
     while cola:
@@ -92,7 +159,7 @@ def buscar_ruta(origen, destino, preferencia="tiempo",
                 "instrucciones": generar_instrucciones(tramos)
             }
 
-        # Explorar estaciones conectadas
+        # Explorar las conexiones disponibles
         for vecino, minutos, linea, distancia in grafo[actual]:
 
             if not estacion_disponible(vecino, cierre):
@@ -111,14 +178,16 @@ def buscar_ruta(origen, destino, preferencia="tiempo",
 
             nuevos_metros = metros + distancia
 
-            nuevo_costo = calcular_costo(
+            nuevo_costo = prioridad(
+                vecino,
                 nuevo_tiempo,
                 nuevos_transbordos,
-                nuevos_metros,
-                preferencia
+                nuevos_metros
             )
 
-            nuevos_tramos = tramos + [(actual, vecino, linea)]
+            nuevos_tramos = tramos + [
+                (actual, vecino, linea)
+            ]
 
             contador += 1
 
