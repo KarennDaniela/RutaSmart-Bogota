@@ -338,6 +338,39 @@ def iniciar_interfaz():
         cuadro.see("1.0")
         cuadro.config(state="disabled")
 
+
+    # Intercambiar estaciones
+    def intercambiar_estaciones():
+        origen_actual = origen.get()
+        origen.set(destino.get())
+        destino.set(origen_actual)
+        limpiar_resultados()
+
+    # Limpiar panel de resultados
+    def limpiar_resultados():
+        tiempo_var.set("--")
+        transbordos_var.set("--")
+
+        cuadro.config(state="normal")
+        cuadro.delete("1.0", tk.END)
+        cuadro.insert(
+            tk.END,
+            "Selecciona las estaciones y busca tu ruta."
+        )
+        cuadro.config(state="disabled")
+
+    # Restablecer la consulta
+    def limpiar_consulta():
+        origen.set("Portal Norte")
+        destino.set("Portal Sur")
+        preferencia.set("tiempo")
+        hora_pico.set(False)
+        cierre.set(False)
+        limpiar_resultados()
+
+
+
+
     # Boton principal
     tk.Button(
         izquierda,
@@ -352,6 +385,34 @@ def iniciar_interfaz():
         cursor="hand2",
         pady=12
     ).pack(side="bottom", fill="x", pady=(8, 0))
+
+
+    tk.Button(
+        izquierda,
+        text="LIMPIAR CONSULTA",
+        command=limpiar_consulta,
+        bg="#435469",
+        fg=blanco,
+        font=("Segoe UI", 10, "bold"),
+        relief="flat",
+        cursor="hand2",
+        pady=7
+    ).pack(side="bottom", fill="x", pady=4)
+
+    tk.Button(
+        izquierda,
+        text="INTERCAMBIAR ESTACIONES",
+        command=intercambiar_estaciones,
+        bg="#435469",
+        fg=blanco,
+        font=("Segoe UI", 10, "bold"),
+        relief="flat",
+        cursor="hand2",
+        pady=7
+    ).pack(side="bottom", fill="x", pady=4)
+
+
+
 
     # Pie de pagina
     tk.Label(
