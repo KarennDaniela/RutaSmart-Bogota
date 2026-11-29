@@ -80,16 +80,30 @@ El sistema aplica las siguientes reglas:
 
 ## Algoritmo utilizado
 
-Se utiliza el algoritmo de búsqueda de costo uniforme
-(Uniform Cost Search - UCS).
+El sistema utiliza el algoritmo de búsqueda informada
+A* (A estrella), que permite encontrar la mejor ruta
+mediante una función de evaluación:
 
-Este algoritmo explora las conexiones disponibles
-y selecciona la ruta de menor costo según la
-preferencia establecida por el usuario.
+f(n) = g(n) + h(n)
 
-Para su implementación se utiliza la biblioteca
-heapq de Python, que permite organizar las rutas
-mediante una cola de prioridad.
+- g(n): costo acumulado del recorrido.
+- h(n): estimación del costo restante hasta el destino.
+- f(n): costo estimado utilizado para priorizar la búsqueda.
+
+La heurística se calcula multiplicando el número mínimo
+de conexiones restantes por el menor tiempo de conexión
+de la red de transporte.
+
+El algoritmo tiene en cuenta las preferencias del usuario,
+la congestión en hora pico y el cierre de estaciones.
+
+Para su implementación se utilizan las bibliotecas heapq
+y collections de Python.
+
+Las cinco pruebas automatizadas fueron ejecutadas
+nuevamente después de implementar A*, obteniendo
+resultados exitosos en todos los casos.
+
 
 ## Requisitos de ejecución
 
